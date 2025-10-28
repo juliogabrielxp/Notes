@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class AuthController extends Controller
 {
@@ -34,7 +36,37 @@ class AuthController extends Controller
             );
 
         $text_username = $request->input('text_username');
-        $text_password =  $request->input('text_passowrd');
+        $text_password =  $request->input('text_password');
+
+        //Check if user exists
+        $user = User::where('username', $text_username)
+                    ->where('deleted_at', NULL)
+                    ->first();
+
+        if (!$user)
+        {
+            return redirect()->back()->withInput()->with('LoginError', 'Username or password incorrects');
+        }
+
+
+
+        //Check if password is correct
+        if (!password_verify($text_password, $user->password))
+        {
+            return redirect()->back()->withInput()->with('LoginError', 'Username or password incorrects');
+        }
+
+        //update last login
+        $user->last_login = date('Y-m-d H:i:s');
+        $user->save();
+
+        //Login user
+        session([
+            'user' => [
+                'id' => $user->id,
+                'username' => $user->username
+            ]
+            ]);
     }
 
     public function logout()
