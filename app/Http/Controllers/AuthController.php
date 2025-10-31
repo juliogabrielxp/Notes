@@ -67,10 +67,14 @@ class AuthController extends Controller
                 'username' => $user->username
             ]
             ]);
+
+        return view('home');
     }
 
     public function logout()
     {
-        echo "Logout";
+        //Logout from the application
+        session()->forget('user');
+        return redirect()->to('/login');
     }
 }
