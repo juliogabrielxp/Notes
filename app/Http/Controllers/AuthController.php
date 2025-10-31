@@ -68,6 +68,7 @@ class AuthController extends Controller
             ]
             ]);
 
+
         return view('home');
     }
 

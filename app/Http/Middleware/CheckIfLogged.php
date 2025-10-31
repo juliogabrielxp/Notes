@@ -22,6 +22,7 @@ class CheckIfLogged
             return redirect('/login');
 
         }
+
         return $next($request);
     }
 }
