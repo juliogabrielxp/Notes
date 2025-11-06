@@ -16,13 +16,21 @@ class CheckIfLogged
     public function handle(Request $request, Closure $next): Response
     {
         //Check if user is logged
-        if (!session('user'))
-        {
+        if (!session('user')) {
 
             return redirect('/login');
-
         }
 
-        return $next($request);
+        // Prevent caching of protected pages as well so after logout the browser won't
+        // show cached protected pages when user clicks back.
+        $response = $next($request);
+
+        if (method_exists($response, 'headers') || property_exists($response, 'headers')) {
+            $response->headers->set('Cache-Control', 'no-cache, no-store, must-revalidate');
+            $response->headers->set('Pragma', 'no-cache');
+            $response->headers->set('Expires', '0');
+        }
+
+        return $response;
     }
 }

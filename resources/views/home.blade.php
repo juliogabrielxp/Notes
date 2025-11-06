@@ -8,7 +8,7 @@
           @include('top_bar')
 
             <!-- no notes available -->
-            @if (count($notes ?? [] ) == 0)
+            @if (count($notes) == 0)
 
               <div class="row mt-5">
                   <div class="col text-center">

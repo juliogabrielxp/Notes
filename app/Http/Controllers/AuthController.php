@@ -33,26 +33,24 @@ class AuthController extends Controller
 
 
             ]
-            );
+        );
 
         $text_username = $request->input('text_username');
         $text_password =  $request->input('text_password');
 
         //Check if user exists
         $user = User::where('username', $text_username)
-                    ->where('deleted_at', NULL)
-                    ->first();
+            ->where('deleted_at', NULL)
+            ->first();
 
-        if (!$user)
-        {
+        if (!$user) {
             return redirect()->back()->withInput()->with('LoginError', 'Username or password incorrects');
         }
 
 
 
         //Check if password is correct
-        if (!password_verify($text_password, $user->password))
-        {
+        if (!password_verify($text_password, $user->password)) {
             return redirect()->back()->withInput()->with('LoginError', 'Username or password incorrects');
         }
 
@@ -66,16 +64,18 @@ class AuthController extends Controller
                 'id' => $user->id,
                 'username' => $user->username
             ]
-            ]);
+        ]);
+        session()->save();
 
 
-        return view('home');
+        // Redirect to home so the MainController@index loads the notes and view data
+        return redirect()->route('home');
     }
 
     public function logout()
     {
         //Logout from the application
         session()->forget('user');
-        return redirect()->to('/login');
+        return redirect()->route('login');
     }
 }
